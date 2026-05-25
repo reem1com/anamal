@@ -1,0 +1,744 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جمعية أنامل وطن لدعم الأسر المنتجة</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* --- لوحة الألوان المستوحاة من الشعار بدقة --- */
+        :root {
+            --brand-green: #6BB847;     /* الأخضر العشبي للشعار */
+            --brand-blue: #2B95C3;      /* الأزرق الميتاليك اللامع للشعار */
+            --brand-dark: #0B335A;      /* الكحلي الداكن للنصوص والفوتر */
+            --bg-light: #F4F8FA;        /* خلفية مريحة ممزوجة بلمسة زرقاء باردة */
+            --white: #FFFFFF;
+            --gray-text: #5A6A75;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Cairo', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-light);
+            color: var(--brand-dark);
+            overflow-x: hidden;
+            scroll-behavior: smooth;
+        }
+
+        /* مؤشر التقدم في قراءة الصفحة */
+        .progress-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            z-index: 1002;
+        }
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(to left, var(--brand-green), var(--brand-blue));
+            width: 0%;
+        }
+
+        /* شريط الإعلانات العاجلة والمتحركة */
+        .ticker-wrap {
+            background-color: var(--brand-dark);
+            color: var(--white);
+            padding: 6px 0;
+            font-size: 13px;
+            overflow: hidden;
+            border-bottom: 2px solid var(--brand-green);
+        }
+        .ticker {
+            display: flex;
+            white-space: nowrap;
+            animation: ticker 25s linear infinite;
+        }
+        .ticker-item {
+            padding: 0 40px;
+            font-weight: 600;
+        }
+        @keyframes ticker {
+            0% { transform: translate3d(100%, 0, 0); }
+            100% { transform: translate3d(-100%, 0, 0); }
+        }
+
+        /* --- الهيدر وشريط التنقل --- */
+        header {
+            background-color: var(--white);
+            box-shadow: 0 4px 25px rgba(11, 51, 90, 0.06);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+        }
+
+        .nav-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            max-width: 1300px;
+            margin: 0 auto;
+            padding: 10px 20px;
+        }
+
+        .logo-area {
+            display: flex;
+            align-items: center;
+        }
+
+        .logo-img {
+            height: 75px;
+            width: auto;
+            object-fit: contain;
+            transition: var(--transition);
+        }
+
+        /* زر المنيو المطور */
+        .menu-toggle {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            width: 28px;
+            height: 18px;
+            cursor: pointer;
+            z-index: 1001;
+        }
+
+        .menu-toggle span {
+            display: block;
+            height: 3px;
+            width: 100%;
+            background-color: var(--brand-dark);
+            border-radius: 3px;
+            transition: var(--transition);
+        }
+
+        .menu-toggle.active span:nth-child(1) {
+            transform: translateY(7.5px) rotate(45deg);
+            background-color: var(--brand-blue);
+        }
+        .menu-toggle.active span:nth-child(2) { opacity: 0; }
+        .menu-toggle.active span:nth-child(3) {
+            transform: translateY(-7.5px) rotate(-45deg);
+            background-color: var(--brand-blue);
+        }
+
+        /* القائمة الجانبية بتأثير زجاجي حديث */
+        .sidebar-nav {
+            position: fixed;
+            top: 0;
+            right: -340px;
+            width: 340px;
+            height: 100vh;
+            background-color: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(10px);
+            box-shadow: -10px 0 30px rgba(11, 51, 90, 0.1);
+            transition: right 0.4s cubic-bezier(0.05, 0.74, 0.2, 1);
+            z-index: 1000;
+            padding-top: 110px;
+            overflow-y: auto;
+        }
+
+        .sidebar-nav.open { right: 0; }
+
+        .menu-list {
+            list-style: none;
+            padding: 0 25px;
+        }
+
+        .menu-item { border-bottom: 1px solid rgba(11, 51, 90, 0.05); }
+
+        .menu-link {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px 10px;
+            font-size: 16px;
+            font-weight: 600;
+            color: var(--brand-dark);
+            text-decoration: none;
+            transition: var(--transition);
+        }
+
+        .menu-link:hover { color: var(--brand-green); }
+
+        .submenu {
+            list-style: none;
+            background-color: rgba(43, 149, 195, 0.04);
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out;
+            padding-right: 15px;
+            border-radius: 6px;
+        }
+
+        .submenu li a {
+            display: block;
+            padding: 12px 15px;
+            color: var(--gray-text);
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .submenu li a:hover {
+            color: var(--brand-blue);
+            padding-right: 20px;
+        }
+
+        .submenu.show { max-height: 300px; }
+        .chevron { font-size: 12px; transition: transform 0.3s; }
+        .rotate { transform: rotate(180deg); color: var(--brand-green); }
+
+        /* --- تعديل مقاسات البنر ليكون طويلاً ومتوافقاً بشكل كامل مع الصفحة --- */
+        .hero-banner {
+            background: linear-gradient(135deg, rgba(11, 51, 90, 0.1), rgba(43, 149, 195, 0.1)), url('https://k.top4top.io/p_3790eeek81.png') center/cover no-repeat;
+            width: 100%;
+            height: 75vh; /* يعطي ارتفاعاً طويلاً وممتازاً يغطي 75% من طول شاشة العرض */
+            min-height: 500px; /* ضمان عدم صغر الحجم في الشاشات الصغيرة جداً */
+            position: relative;
+            background-attachment: scroll; /* انسيابية كاملة أثناء التمرير */
+        }
+
+        /* منطقة الزر أسفل البانر مباشرة */
+        .hero-cta-wrapper {
+            text-align: center;
+            margin-top: 35px; 
+            margin-bottom: 20px;
+            position: relative;
+            z-index: 10;
+        }
+
+        .cta-btn {
+            background: linear-gradient(45deg, var(--brand-green), #82cc5d);
+            color: var(--white);
+            padding: 16px 50px;
+            border-radius: 30px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 19px;
+            box-shadow: 0 8px 25px rgba(107, 184, 71, 0.4);
+            transition: var(--transition);
+            display: inline-block;
+        }
+
+        .cta-btn:hover {
+            background: linear-gradient(45deg, var(--brand-blue), #45addb);
+            box-shadow: 0 8px 25px rgba(43, 149, 195, 0.4);
+            transform: translateY(-4px);
+        }
+
+        /* تحسينات الشاشات المتوسطة والصغيرة لجعل الطول متناسباً دائماً */
+        @media (max-width: 768px) {
+            .hero-banner {
+                height: 50vh; /* طول متناسق مع شاشات الجوال الممتدة طولياً */
+                min-height: 350px;
+            }
+            .cta-btn {
+                padding: 14px 38px;
+                font-size: 17px;
+            }
+        }
+
+        /* --- أقسام المحتوى المتناسقة --- */
+        .section-wrapper {
+            max-width: 1200px;
+            margin: 90px auto;
+            padding: 0 20px;
+        }
+
+        .section-head {
+            text-align: center;
+            margin-bottom: 60px;
+        }
+
+        .section-head h2 {
+            font-size: 34px;
+            color: var(--brand-dark);
+            position: relative;
+            padding-bottom: 18px;
+            font-weight: 700;
+        }
+
+        .section-head h2::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 90px;
+            height: 4px;
+            background: linear-gradient(90deg, var(--brand-green), var(--brand-blue));
+            border-radius: 2px;
+        }
+
+        /* شبكة الإنجازات */
+        .achievements-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 30px;
+        }
+
+        .achievement-card {
+            background-color: var(--white);
+            padding: 45px 30px;
+            border-radius: 20px;
+            text-align: center;
+            box-shadow: 0 10px 35px rgba(11, 51, 90, 0.03);
+            border: 1px solid rgba(43, 149, 195, 0.08);
+            transition: var(--transition);
+        }
+
+        .achievement-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--brand-green);
+            box-shadow: 0 20px 40px rgba(11, 51, 90, 0.07);
+        }
+
+        .ach-icon {
+            font-size: 50px;
+            color: var(--brand-blue);
+            margin-bottom: 20px;
+        }
+
+        .ach-number {
+            font-size: 42px;
+            font-weight: 700;
+            color: var(--brand-dark);
+            margin-bottom: 10px;
+        }
+
+        .achievement-card h3 {
+            font-size: 19px;
+            color: var(--brand-green);
+            margin-bottom: 12px;
+        }
+
+        .achievement-card p {
+            font-size: 14.5px;
+            color: var(--gray-text);
+            line-height: 1.7;
+        }
+
+        /* شبكة الأخبار */
+        .news-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(360px, 1fr));
+            gap: 35px;
+        }
+
+        .news-box {
+            background-color: var(--white);
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 10px 35px rgba(11, 51, 90, 0.03);
+            border: 1px solid rgba(43, 149, 195, 0.08);
+            transition: var(--transition);
+        }
+
+        .news-box:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 15px 40px rgba(11, 51, 90, 0.06);
+        }
+
+        .news-image {
+            height: 230px;
+            background-size: cover;
+            background-position: center;
+            border-bottom: 3px solid var(--brand-blue);
+        }
+
+        .news-info { padding: 30px; }
+
+        .news-tag {
+            background-color: rgba(43, 149, 195, 0.1);
+            color: var(--brand-blue);
+            padding: 5px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 700;
+            display: inline-block;
+            margin-bottom: 15px;
+        }
+
+        .news-info h3 {
+            font-size: 20px;
+            color: var(--brand-dark);
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .news-info p {
+            font-size: 14.5px;
+            color: var(--gray-text);
+            line-height: 1.8;
+        }
+
+        /* --- الفوتر --- */
+        footer {
+            background-color: var(--brand-dark);
+            color: var(--white);
+            padding: 80px 20px 40px;
+            margin-top: 130px;
+            position: relative;
+            border-top: 4px solid var(--brand-green);
+        }
+
+        .footer-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 60px;
+            border-bottom: 1px solid rgba(255,255,255,0.08);
+            padding-bottom: 60px;
+        }
+
+        .footer-col h3 {
+            color: var(--brand-green);
+            font-size: 24px;
+            margin-bottom: 30px;
+            font-weight: 700;
+        }
+
+        .footer-col p {
+            margin-bottom: 20px;
+            font-size: 15px;
+            color: #CCD6DD;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .contact-form {
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+
+        .contact-form input, .contact-form textarea {
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid rgba(255,255,255,0.12);
+            background-color: rgba(255,255,255,0.04);
+            color: white;
+            font-size: 14px;
+            outline: none;
+            transition: var(--transition);
+        }
+
+        .contact-form input:focus, .contact-form textarea:focus {
+            border-color: var(--brand-blue);
+            background-color: rgba(255,255,255,0.08);
+        }
+
+        .contact-form button {
+            background: linear-gradient(45deg, var(--brand-blue), #3ba7d6);
+            color: white;
+            border: none;
+            padding: 16px;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .contact-form button:hover {
+            background: linear-gradient(45deg, var(--brand-green), #7cd154);
+            transform: translateY(-2px);
+        }
+
+        /* شريط الحقوق والمطور */
+        .bottom-bar {
+            text-align: center;
+            padding-top: 35px;
+            font-size: 14px;
+            color: #A3B2BD;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .developer-credit {
+            font-size: 13px;
+            color: var(--brand-green);
+            font-weight: 600;
+        }
+        .developer-credit span {
+            color: #ffffff;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        /* دبابيس الاتصال السريع والعودة للأعلى */
+        .floating-action-buttons {
+            position: fixed;
+            bottom: 25px;
+            left: 25px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            z-index: 998;
+        }
+
+        .float-btn {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+            transition: var(--transition);
+            cursor: pointer;
+            font-size: 20px;
+        }
+
+        .whatsapp-btn { background-color: #25D366; }
+        .whatsapp-btn:hover { transform: scale(1.1); }
+        
+        .scroll-top-btn { 
+            background-color: var(--brand-blue); 
+            opacity: 0;
+            visibility: hidden;
+        }
+        .scroll-top-btn.show {
+            opacity: 1;
+            visibility: visible;
+        }
+        .scroll-top-btn:hover { background-color: var(--brand-green); transform: translateY(-3px); }
+    </style>
+</head>
+<body>
+
+    <div class="progress-container">
+        <div class="progress-bar" id="myBar"></div>
+    </div>
+
+    <div class="ticker-wrap">
+        <div class="ticker">
+            <div class="ticker-item">🚨 بشرى سارة: فتح باب التسجيل للأسر المنتجة لعام 2026 عبر بوابة خدمات المستفيدين الآن.</div>
+            <div class="ticker-item">💡 شراكة جديدة: ترقبوا إطلاق حاضنة الأعمال المشتركة لتطوير جودة المنتجات الحرفية قريباً!</div>
+            <div class="ticker-item">✨ جمعية أنامل وطن: نسعى لتمكين الأسر وتحقيق الاستدامة المالية والاقتصادية للأسر الطموحة.</div>
+        </div>
+    </div>
+
+    <header>
+        <div class="nav-container">
+            <div class="logo-area">
+                <img src="https://l.top4top.io/p_3790f21a41.png" alt="شعار جمعية أنامل وطن" class="logo-img">
+            </div>
+            
+            <div class="menu-toggle" id="menuToggle">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </header>
+
+    <nav class="sidebar-nav" id="sidebarNav">
+        <ul class="menu-list">
+            <li class="menu-item">
+                <a href="#" class="menu-link">الصفحة الرئيسية</a>
+            </li>
+            
+            <li class="menu-item">
+                <div class="menu-link toggle-sub">نبذة عنا <span class="chevron">▼</span></div>
+                <ul class="submenu">
+                    <li><a href="#">من نحن</a></li>
+                    <li><a href="#">الهيكل الإداري</a></li>
+                    <li><a href="#">شركاء النجاح</a></li>
+                </ul>
+            </li>
+
+            <li class="menu-item">
+                <div class="menu-link toggle-sub">خدمات المستفيدين <span class="chevron">▼</span></div>
+                <ul class="submenu">
+                    <li><a href="#">تسجيل جديد كـ أسرة منتجة</a></li>
+                    <li><a href="#">معاينة وتتبع ملف</a></li>
+                    <li><a href="#">شروط وقوانين الجمعية</a></li>
+                </ul>
+            </li>
+
+            <li class="menu-item">
+                <div class="menu-link toggle-sub">خدمات الداعمين <span class="chevron">▼</span></div>
+                <ul class="submenu">
+                    <li><a href="#">كفالة أسرة منتجة</a></li>
+                    <li><a href="#">دعم المشاريع والحاضنات</a></li>
+                    <li><a href="#">التطوع المهني</a></li>
+                </ul>
+            </li>
+            
+            <li class="menu-item">
+                <a href="#contact" class="menu-link">اتصل بنا</a>
+            </li>
+        </ul>
+    </nav>
+
+    <section class="hero-banner"></section>
+
+    <div class="hero-cta-wrapper">
+        <a href="#" class="cta-btn">انضم إلينا كـ أسرة منتجة</a>
+    </div>
+
+    <section class="section-wrapper">
+        <div class="section-head">
+            <h2>إنجازات الجمعية بالأرقام</h2>
+        </div>
+        <div class="achievements-container">
+            <div class="achievement-card">
+                <div class="ach-icon">👥</div>
+                <div class="ach-number" data-target="540">+540</div>
+                <h3>أسرة مستفيدة مدعومة</h3>
+                <p>تم شمولهم بالرعاية المادية والدعم العيني وتسهيل قنوات البيع لمنتجاتهم المنزلية.</p>
+            </div>
+            <div class="achievement-card">
+                <div class="ach-icon">🎓</div>
+                <div class="ach-number" data-target="120">120+</div>
+                <h3>برنامج ودورة تدريبية</h3>
+                <p>دورات متخصصة في تطوير جودة المنتجات، التسويق الرقمي، وإدارة المشاريع الصغيرة.</p>
+            </div>
+            <div class="achievement-card">
+                <div class="ach-icon">💼</div>
+                <div class="ach-number" data-target="2400000">+2.4M</div>
+                <h3>حجم المبيعات المحققة</h3>
+                <p>إجمالي مبيعات الأسر عبر المعارض والمنافذ والأسواق الرقمية التابعة للجمعية بالريال السعودي.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-wrapper">
+        <div class="section-head">
+            <h2>آخر الأخبار والفعاليات</h2>
+        </div>
+        <div class="news-container">
+            <div class="news-box">
+                <div class="news-image" style="background-image: url('https://images.unsplash.com/photo-1464226184884-fa280b87c399?auto=format&fit=crop&q=80&w=600');"></div>
+                <div class="news-info">
+                    <span class="news-tag">معارض</span>
+                    <h3>انطلاق المعرض السنوي لمنتجات الأسر "أنامل وطنية 2026"</h3>
+                    <p>افتتحت الجمعية المعرض التسويقي الأكبر لدعم الحرف اليدوية والمأكولات الشعبية، بمشاركة واسعة من رواد الأعمال والمهتمين بالصناعات المستدامة.</p>
+                </div>
+            </div>
+            <div class="news-box">
+                <div class="news-image" style="background-image: url('https://images.unsplash.com/photo-1542744094-2ab25be78b90?auto=format&fit=crop&q=80&w=600');"></div>
+                <div class="news-info">
+                    <span class="news-tag">تدريب</span>
+                    <h3>شراكة استراتيجية لتأهيل الأسر في التجارة الإلكترونية</h3>
+                    <p>وقعت الجمعية مذكرة تفاهم جديدة تهدف لتدريب مستفيديها على إنشاء المتاجر الإلكترونية وإدارة الحملات الإعلانية لرفع العوائد المالية لمشاريعهم المنزلية.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer id="contact">
+        <div class="footer-content">
+            <div class="footer-col">
+                <h3>اتصل بنا</h3>
+                <p>📍 المقر الرئيسي: المملكة العربية السعودية، الحدود الشمالية طريف</p>
+                <p>📞 هاتف التواصل الأمانة: 053*****59</p>
+                <p>📧 البريد الإلكتروني الرسمي: anaml.org.sa@gmail.com</p>
+                <p>⏰ ساعات استقبال المراجعين: 8:00 ص حتى 4:00 م</p>
+            </div>
+            <div class="footer-col">
+                <h3>تواصل سريع معنا</h3>
+                <form class="contact-form" action="#">
+                    <input type="text" placeholder="الاسم الكامل" required>
+                    <input type="email" placeholder="البريد الإلكتروني" required>
+                    <textarea rows="4" placeholder="اكتب استفسارك أو رسالتك هنا..." required></textarea>
+                    <button type="submit">إرسال الاستفسار عبر البريد</button>
+                </form>
+            </div>
+        </div>
+        <div class="bottom-bar">
+            <div>جميع الحقوق محفوظة © جمعية أنامل وطن لدعم الأسر المنتجة 2026</div>
+            <div class="developer-credit">تصميم وتطوير : مؤسسة مَدارات - <span>Madarat</span></div>
+        </div>
+    </footer>
+
+    <div class="floating-action-buttons">
+        <a href="https://wa.me/9665353956259" class="float-btn whatsapp-btn" target="_blank" title="تواصل معنا عبر واتساب">💬</a>
+        <div class="float-btn scroll-top-btn" id="scrollTopBtn" title="العودة لأعلى الصفحة">▲</div>
+    </div>
+
+    <script>
+        const menuToggle = document.getElementById('menuToggle');
+        const sidebarNav = document.getElementById('sidebarNav');
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
+        
+        // فتح وإغلاق القائمة الجانبية الرئيسية
+        menuToggle.addEventListener('click', () => {
+            menuToggle.classList.toggle('active');
+            sidebarNav.classList.toggle('open');
+        });
+
+        // تشغيل نظام الأكورديون للأقسام الفرعية
+        const toggleSubs = document.querySelectorAll('.toggle-sub');
+        toggleSubs.forEach(item => {
+            item.addEventListener('click', function() {
+                const submenu = this.nextElementSibling;
+                const chevron = this.querySelector('.chevron');
+                
+                document.querySelectorAll('.submenu').forEach(sub => {
+                    if(sub !== submenu) {
+                        sub.classList.remove('show');
+                        sub.previousElementSibling.querySelector('.chevron').classList.remove('rotate');
+                    }
+                });
+
+                submenu.classList.toggle('show');
+                chevron.classList.toggle('rotate');
+            });
+        });
+
+        // إغلاق المنيو عند اختيار أي رابط
+        document.querySelectorAll('.submenu li a, .menu-item > a').forEach(link => {
+            link.addEventListener('click', () => {
+                sidebarNav.classList.remove('open');
+                menuToggle.classList.remove('active');
+            });
+        });
+
+        // متابعة حركة التمرير لتحديث مؤشر القراءة وزر الصعود للأعلى
+        window.onscroll = function() {
+            handleScrollEffects();
+        };
+
+        function handleScrollEffects() {
+            const winScroll = document.body.scrollTop || document.documentElement.scrollTop;
+            const height = document.documentElement.scrollHeight - document.documentElement.clientHeight;
+            const scrolled = (winScroll / height) * 100;
+            
+            // تحديث شريط القراءة العلوى
+            document.getElementById("myBar").style.width = scrolled + "%";
+
+            // إظهار/إخفاء زر العودة للأعلى
+            if (winScroll > 300) {
+                scrollTopBtn.classList.add('show');
+            } else {
+                scrollTopBtn.classList.remove('show');
+            }
+        }
+
+        // تفعيل زر الصعود بسلاسة عند الضغط
+        scrollTopBtn.addEventListener('click', () => {
+            window.scrollTo({
+                top: 0,
+                behavior: 'smooth'
+            });
+        });
+    </script>
+</body>
+</html>
